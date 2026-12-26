@@ -185,7 +185,16 @@ open class VisitableView: UIView {
     }
 
     @objc func refresh(_ sender: AnyObject) {
-        visitable?.visitableViewDidRequestRefresh()
+        // A refresh control stays an observer of the web view's scroll view
+        // after it is removed from it, so a pull on another screen triggers
+        // this one too. Nothing would end that refresh, and the spinner would
+        // still be there when the web view comes back to this screen.
+        guard let visitable, refreshControl.superview != nil else {
+            refreshControl.endRefreshing()
+            return
+        }
+
+        visitable.visitableViewDidRequestRefresh()
     }
 
     // MARK: Activity Indicator
